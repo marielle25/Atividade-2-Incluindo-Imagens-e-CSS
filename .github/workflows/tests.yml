@@ -1,0 +1,29 @@
+name: Avaliação Automática
+
+on: [push]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+
+      - name: Instalar dependências (somente para testes)
+        run: pip install flask pytest pytest-json-report
+
+      - name: Rodar testes com JSON
+        continue-on-error: true
+        run: PYTHONPATH=. pytest --json-report --json-report-file=report.json
+
+      - name: Calcular nota
+        if: always()
+        run: python tests/score.py
+
+      - name: Mostrar nota no summary
+        run: |
+          echo "## 🎯 Nota Final: ${{ steps.score.outputs.nota }}/10" >> $GITHUB_STEP_SUMMARY
